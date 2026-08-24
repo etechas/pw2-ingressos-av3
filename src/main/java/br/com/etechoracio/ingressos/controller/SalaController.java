@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -25,17 +26,20 @@ public class SalaController {
         Sala sala1 = Sala.builder()
                 .id(gerarIdAleatorio())
                 .nome("Sala A")
-                .capacidade(100)
+                .preco(25.00)
+                .dataExclusao(LocalDateTime.parse("2026-08-25 08:32:10"))
                 .build();
         Sala sala2 = Sala.builder()
                 .id(gerarIdAleatorio())
                 .nome("Sala B")
-                .capacidade(150)
+                .preco(20.00)
+                .dataExclusao(LocalDateTime.parse("2026-09-26 08:32:10"))
                 .build();
         Sala sala3 = Sala.builder()
                 .id(gerarIdAleatorio())
                 .nome("Sala C")
-                .capacidade(125)
+                .preco(15.00)
+                .dataExclusao(LocalDateTime.parse("2026-10-27 08:32:10"))
                 .build();
         return List.of(sala1, sala2, sala3);
     }
@@ -46,7 +50,8 @@ public class SalaController {
             Sala sala1 = Sala.builder()
                     .id(id)
                     .nome("Sala A")
-                    .capacidade(100)
+                    .preco(25.00)
+                    .dataExclusao(LocalDateTime.parse("2026-08-24 08:32:10"))
                     .build();
             return ResponseEntity.ok(sala1);
         }
@@ -55,8 +60,16 @@ public class SalaController {
 
     @PostMapping
     public ResponseEntity<Sala> cadastrar(@RequestBody Sala sala){
-        sala.setId(gerarIdAleatorio());
-        return ResponseEntity.status(HttpStatus.CREATED).body(sala);
+        if(sala.getNome() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        else if (sala.getPreco() <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+        else {
+            sala.setId(gerarIdAleatorio());
+            return ResponseEntity.status(HttpStatus.CREATED).body(sala);
+        }
     }
 
     @PutMapping("/{id}")
@@ -64,7 +77,15 @@ public class SalaController {
         if(idsExistentes.contains(id)){
             return ResponseEntity.ok(sala);
         }
-        return ResponseEntity.notFound().build();
+        else if(sala.getPreco() <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+        if(sala.getNome() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @DeleteMapping("/{id}")
