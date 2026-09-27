@@ -15,5 +15,5 @@ public enum CategoriaFilmeEnum {
     ANIMACAO,
     MUSICAL,
     POLICIAL,
-    DOCUMENTARIO;
+    DOCUMENTARIO
 }

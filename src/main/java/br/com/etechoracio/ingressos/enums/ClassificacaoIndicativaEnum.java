@@ -6,5 +6,5 @@ public enum ClassificacaoIndicativaEnum {
     A12,
     A13,
     A16,
-    A18;
+    A18
 }

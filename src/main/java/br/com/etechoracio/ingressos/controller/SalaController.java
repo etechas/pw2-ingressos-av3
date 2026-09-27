@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-
+@RestController
+@RequestMapping("/salas")
 public class SalaController {
 
+    private List<Sala> salas = new ArrayList<>();
     private List<Long> idsExistentes = new ArrayList<>(List.of(1L, 2L, 3L, 4L, 5L));
 
     private Long gerarIdAleatorio() {
@@ -26,7 +28,7 @@ public ResponseEntity<?> cadastrar(@RequestBody Sala sala){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Nome não informado");
         }
 
-        if (sala.getPreco() == null || sala.getPreco() <= 0){
+        if (sala.getPreco() <= 0){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Preço invalido");
         }
         Long novoId = gerarIdAleatorio();
@@ -45,14 +47,28 @@ public ResponseEntity<?> cadastrar(@RequestBody Sala sala){
         if(!idsExistentes.contains(id)){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Sala não encontrada");
         }
-        Sala salaencontrada = salas.stream().filter(s -> s.getId().equals(id).findFirs.orElse(null));
+        Sala salaencontrada = salas.stream()
+                .filter(s -> s.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+
         return ResponseEntity.ok(salaencontrada);
 }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizar(@PathVariable Long id, @RequestBody Sala salaAtualizada) {
+        if (!idsExistentes.contains(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Sala não encontrada");
+        }
 
+        for (int i = 0; i < salas.size(); i++) {
+            if (salas.get(i).getId().equals(id)) {
+                salaAtualizada.setId(id);
+                salas.set(i, salaAtualizada);
+                return ResponseEntity.ok(salaAtualizada);
+            }
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Sala não encontrada");
     }
-
-
 }
